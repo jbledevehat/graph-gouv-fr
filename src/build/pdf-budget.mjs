@@ -23,7 +23,7 @@ const CHAR = 0.55; // largeur moyenne d'un caractère d'IBM Plex Sans, en em
 const POLICE = path('src/build/polices/ibm-plex-sans-latin-400.woff'), POLICE_GRAS = path('src/build/polices/ibm-plex-sans-latin-700.woff');
 // Même géométrie que la page (disposition côte à côte), en points PDF ; bloc central de deux barres
 // d'épaisseur BARRE, séparées de JOINT, à MARGE_C des moitiés.
-const TETE = 70, HAUT_PAGE = 300, BAS_PAGE = 160;
+const TETE = 70, HAUT_PAGE = 324, BAS_PAGE = 160;
 const BARRE = 90, JOINT = 10, MARGE_C = 40, CENTRE = 2 * BARRE + JOINT + 2 * MARGE_C;
 const ZONES = [{ x: 320, y: TETE, w: 982, h: 1190 }, { x: 1302 + CENTRE, y: TETE, w: 982, h: 1190 }];
 const COLONNES = [{ x: 0, y: TETE, w: 280, h: 1190 }, { x: 2324 + CENTRE, y: TETE, w: 280, h: 1190 }];
@@ -43,30 +43,46 @@ const fourchette = (b, h) => {
 
 // Article 14 de la Déclaration de 1789, en tête de chaque PDF comme en haut des pages budget :
 // filet tricolore, pastille « Art. 14 », texte en romain (Times, police de base des PDF, qui a les
-// accents français), les quatre droits en gras et celui que sert le document souligné.
-const BANDE = 150;
+// accents français), les quatre droits en gras et celui que sert le document souligné, puis la
+// référence sur sa propre ligne. Le cadre suit la hauteur du texte, qui dépend de la largeur du
+// PDF (deux lignes en blocs, moins en flux) : il est mesuré avant d'être dessiné.
 const ARTICLE14 = [
   ['Tous les Citoyens ont le droit de '], ['constater', 'gras'], [', par eux-mêmes ou par leurs représentants, la nécessité de la contribution publique, de la '],
   ['consentir', 'gras'], [' librement, '], ["d'en suivre l'emploi", 'souligne'], [', et d\'en '], ['déterminer', 'gras'],
-  [" la quotité, l'assiette, le recouvrement et la durée. "],
+  [" la quotité, l'assiette, le recouvrement et la durée."],
 ];
-function dessinerArticle14(doc, largeur) {
-  const x = 60, y = 30, w = largeur - 120, h = BANDE - 42;
+const A14 = { x: 60, y: 30, haut: 28, bas: 22, gauche: 118, droite: 28, apres: 12 };
+// Écrit le texte de l'article à partir de (x, y) ; renvoie l'ordonnée du bas du texte.
+function texteArticle14(doc, x, y, largeur) {
+  doc.fillColor(INK).fontSize(31);
+  ARTICLE14.forEach(([t, style], k) => {
+    const options = { width: largeur, continued: k < ARTICLE14.length - 1, underline: style === 'souligne', lineGap: 4 };
+    doc.font(style ? 'Times-Bold' : 'Times-Roman');
+    if (k === 0) doc.text(t, x, y, options); else doc.text(t, options);
+  });
+  doc.font('Times-Italic').fillColor(MUTED).fontSize(21).text("Déclaration des droits de l'homme et du citoyen, 26 août 1789.", x, doc.y + 4, { width: largeur, underline: false });
+  return doc.y;
+}
+const largeurTexte14 = largeur => largeur - 2 * A14.x - A14.gauche - A14.droite;
+// Hauteur de la bande en tête du PDF, cadre et marge compris : le texte est écrit pour le mesurer
+// dans un document jetable, avec les mêmes polices.
+function bandeArticle14(largeur) {
+  const d = new PDFDocument({ size: [largeur, 2000], margin: 0 });
+  const bas = texteArticle14(d, 0, 0, largeurTexte14(largeur));
+  d.end();
+  return A14.y + Math.max(A14.haut + bas + A14.bas, 108) + A14.apres;
+}
+function dessinerArticle14(doc, largeur, bande) {
+  const { x, y } = A14, w = largeur - 2 * x, h = bande - y - A14.apres;
   doc.save();
   doc.roundedRect(x, y, w, h, 10).lineWidth(1.5).strokeColor(LINE).fillAndStroke(PAPER, LINE);
   [['#000091', 0], ['#C9CED8', 1], ['#E1000F', 2]].forEach(([c, k]) => doc.rect(x + k * w / 3, y, w / 3, 6).fill(c));
-  const py = y + (h - 72) / 2 + 3;
+  // Pastille centrée verticalement dans le cadre, sous le filet.
+  const py = y + 3 + (h - 3 - 72) / 2;
   doc.roundedRect(x + 22, py, 72, 72, 8).lineWidth(1.5).stroke(LINE);
   doc.font('Times-Roman').fontSize(17).fillColor(MUTED).text('Art.', x + 22, py + 9, { width: 72, align: 'center' });
   doc.font('Times-Bold').fontSize(32).fillColor(INK).text('14', x + 22, py + 30, { width: 72, align: 'center' });
-  doc.fillColor(INK).fontSize(31);
-  const tx = x + 118, tw = w - 118 - 24;
-  ARTICLE14.forEach(([t, style], k) => {
-    const options = { width: tw, continued: true, underline: style === 'souligne', lineGap: 2 };
-    doc.font(style ? 'Times-Bold' : 'Times-Roman');
-    if (k === 0) doc.text(t, tx, y + 22, options); else doc.text(t, options);
-  });
-  doc.font('Times-Italic').fillColor(MUTED).fontSize(22).text("Déclaration des droits de l'homme et du citoyen, 26 août 1789.", { continued: false, underline: false });
+  texteArticle14(doc, x + A14.gauche, y + A14.haut, largeurTexte14(largeur));
   doc.restore();
 }
 
@@ -355,6 +371,7 @@ export async function writeBudgetPdf(G, E, AN, annee, file, modeDep = 'administr
   const flux = vue === 'flux', fin = flux && modeDep === 'administration' && G.depenses_detaillees !== false;
   const largeur = flux ? FLUX.W + (fin ? FIN : 0) + 120 : LARGEUR, hauteur = flux ? HAUT_PAGE + FLUX.H + 100 + BAS_PAGE : HAUTEUR;
   // L'article 14 occupe une bande en haut ; tout le reste est dessiné en dessous (hauteur : sans la bande).
+  const BANDE = bandeArticle14(largeur);
   // Budget de l'État de l'année (ses versements aux autres administrations), pour le financement du flux.
   const lire = n => { try { return JSON.parse(readFileSync(path(`budget/donnees/${n}-etat-${annee}.json`), 'utf8')); } catch (e) { return null; } };
   const etat = fin && (AN.etat || []).includes(annee) ? { BE: lire('budget'), DE: lire('detail') } : null;
@@ -374,7 +391,7 @@ export async function writeBudgetPdf(G, E, AN, annee, file, modeDep = 'administr
     doc.pipe(out);
   });
   doc.rect(0, 0, largeur, hauteur + BANDE).fill(PAPER);
-  dessinerArticle14(doc, largeur);
+  dessinerArticle14(doc, largeur, BANDE);
   doc.translate(0, BANDE);
   // En-tête.
   const D = G.total_depenses, R = G.total_recettes, S = G.solde;
