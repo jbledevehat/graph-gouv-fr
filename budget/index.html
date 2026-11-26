@@ -10,7 +10,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
   /* Exploration plein écran, sur le modèle de la carte des sites : la scène occupe tout l'espace
      sous le bandeau ; à gauche les recettes et l'emprunt, à droite les dépenses, de même surface
@@ -27,6 +27,8 @@
     --shadow: 0 1px 2px rgba(22, 32, 51, .06), 0 8px 24px rgba(22, 32, 51, .08);
     --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --serif: "EB Garamond", Garamond, Georgia, serif;
+    --pierre-1: #E9E4D8; --pierre-2: #D9D2C2; --pierre-ink: #3A352C; --pierre-relief: rgba(255, 255, 255, .45);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -37,6 +39,7 @@
       --m-total: #4A5568; --m-dep: #D5DCE6; --fx-na: #8893A6; --on-total: #E4E9F1; --on-dep: #0C1119;
       --on-etat: #0C1119; --on-secu: #0C1119; --on-coll: #0C1119; --on-op: #0C1119; --on-na: #E4E9F1;
       --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35);
+      --pierre-1: #3A3B3E; --pierre-2: #2B2C2F; --pierre-ink: #E8E3D6; --pierre-relief: rgba(0, 0, 0, .6);
     }
   }
   :root[data-theme="dark"] {
@@ -47,6 +50,7 @@
     --m-total: #4A5568; --m-dep: #D5DCE6; --fx-na: #8893A6; --on-total: #E4E9F1; --on-dep: #0C1119;
     --on-etat: #0C1119; --on-secu: #0C1119; --on-coll: #0C1119; --on-op: #0C1119; --on-na: #E4E9F1;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35);
+      --pierre-1: #3A3B3E; --pierre-2: #2B2C2F; --pierre-ink: #E8E3D6; --pierre-relief: rgba(0, 0, 0, .6);
   }
 
   [hidden] { display: none !important; }
@@ -239,6 +243,35 @@
   .evol-leg .sw { width: 10px; height: 12px; border-radius: 2px; background: var(--c); }
   .evol-leg .sw-pt { width: 16px; height: 8px; background: radial-gradient(circle, var(--ink) 3px, transparent 3.5px), linear-gradient(var(--ink), var(--ink)) center / 100% 2px no-repeat; }
 
+  /* Article 14 de la Déclaration de 1789, en tête de l'exploration, en blocs comme en flux : deux
+     tables cintrées, comme sur le tableau de Le Barbier. Placé dans le bandeau (voir le script),
+     dont la hauteur décale la scène. Sur petit écran, le texte se replie sur deux lignes. */
+  .art14 { display: none; }
+  .bandeau .art14 { display: grid; grid-template-columns: 210px 1fr; gap: 8px; margin: 0; padding: 2px 12px 10px; }
+  .art14 .table { position: relative; margin: 0; padding: 18px 20px 10px; border-radius: 120px 120px 5px 5px / 30px 30px 5px 5px;
+    background: linear-gradient(180deg, var(--pierre-1), var(--pierre-2)); color: var(--pierre-ink);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08), inset 0 0 0 4px var(--pierre-relief), inset 0 0 0 5px rgba(0, 0, 0, .08); }
+  .art14 .table::before { content: ""; position: absolute; left: 50%; top: 7px; transform: translateX(-50%); width: 30px; height: 3px; border-radius: 2px;
+    background: linear-gradient(90deg, #000091 33.3%, #FFFFFF 33.3% 66.6%, #E1000F 66.6%); box-shadow: 0 0 0 1px rgba(0, 0, 0, .15); }
+  .art14 figcaption { display: grid; place-content: center; text-align: center; gap: 2px; font-family: var(--serif); }
+  .art14 figcaption b { font: 500 24px/1 var(--serif); letter-spacing: .04em; }
+  .art14 figcaption span { font-size: 12.5px; line-height: 1.2; font-variant: small-caps; letter-spacing: .05em; opacity: .85; }
+  .art14 figcaption a { display: grid; gap: 3px; color: inherit; text-decoration: none; }
+  .art14 figcaption a:hover { text-decoration: underline; }
+  .art14 blockquote { margin: 0; display: flex; align-items: center; gap: 10px; }
+  .art14 blockquote p { margin: 0; font: 400 16.5px/1.4 var(--serif); text-shadow: 0 1px 0 var(--pierre-relief); }
+  .art14 em { font-style: normal; font-weight: 600; }
+  .art14 .emploi { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  .art14 .lire { display: none; }
+  @media (max-width: 760px) {
+    .bandeau .art14 { grid-template-columns: 1fr; padding-bottom: 8px; }
+    .art14 .table:first-child { display: none; }
+    .art14 .table { padding: 14px 12px 8px; border-radius: 80px 80px 5px 5px / 18px 18px 5px 5px; }
+    .art14 blockquote p { font-size: 14.5px; }
+    .art14 blockquote p::before { content: "Art. 14 · "; font-weight: 600; }
+    .art14:not(.ouvert) blockquote p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .art14 .lire { display: inline-flex; flex: none; align-self: end; min-height: 28px; align-items: center; padding: 0 10px; border: 1px solid currentColor; border-radius: 7px; background: transparent; color: inherit; font: 500 12px var(--sans); opacity: .8; cursor: pointer; }
+  }
   @media (max-width: 760px) {
     #side { left: 12px; right: 12px; width: auto; max-height: 46%; }
     .figures { display: none; }
@@ -261,6 +294,11 @@
   <button type="button" data-vue="blocs" aria-pressed="true">Blocs</button>
   <button type="button" data-vue="flux" aria-pressed="false">Flux</button>
 </div></div>
+<!-- Article 14 de la Déclaration des droits de l'homme et du citoyen : placé en bas du bandeau (voir le script). -->
+<div class="art14" id="art14">
+  <figure class="table"><figcaption><a href="https://www.conseil-constitutionnel.fr/le-bloc-de-constitutionnalite/declaration-des-droits-de-l-homme-et-du-citoyen-de-1789" target="_blank" rel="noopener"><b>Art. XIV</b><span>Déclaration des droits<br>de l'homme et du citoyen<br>26 août 1789</span></a></figcaption></figure>
+  <figure class="table"><blockquote cite="https://www.conseil-constitutionnel.fr/le-bloc-de-constitutionnalite/declaration-des-droits-de-l-homme-et-du-citoyen-de-1789"><p id="art14-texte">Tous les Citoyens ont le droit de <em>constater</em>, par eux-mêmes ou par leurs représentants, la nécessité de la contribution publique, de la <em>consentir</em> librement, <em class="emploi">d'en suivre l'emploi</em>, et d'en <em>déterminer</em> la quotité, l'assiette, le recouvrement et la durée.</p><button type="button" class="lire" aria-expanded="false" aria-controls="art14-texte">Lire</button></blockquote></figure>
+</div>
 <div id="scene" tabindex="0" role="img" aria-label="Composition de l'argent public : ce qui finance la dépense publique, puis les dépenses, côte à côte ou l'un au-dessus de l'autre selon la taille de l'écran. Utilisez la recherche, les cases à cocher et la fiche pour la parcourir au clavier ; les touches + et - zooment, les flèches déplacent, 0 revient à la vue d'ensemble."></div>
 <p id="status">Chargement…</p>
 
@@ -333,6 +371,12 @@
   const $ = id => document.getElementById(id);
   // La représentation se choisit dans le bandeau, juste avant les années.
   { const an = document.querySelector('.bandeau .b-annee'); if (an) an.before($('b-vue')); }
+  // L'article 14 ferme le bandeau ; sur petit écran, le bouton « Lire » déplie le texte.
+  { const b = document.querySelector('.bandeau'); if (b) b.append($('art14')); }
+  document.querySelector('#art14 .lire').addEventListener('click', e => {
+    const ouvert = $('art14').classList.toggle('ouvert');
+    e.currentTarget.setAttribute('aria-expanded', String(ouvert)); e.currentTarget.textContent = ouvert ? 'Replier' : 'Lire';
+  });
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nf = (v, d = 1) => Number(v).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
   const mds = v => v >= 1 ? nf(v, v >= 100 ? 0 : 1) + ' Md€' : Math.round(v * 1000).toLocaleString('fr-FR') + ' M€';
@@ -860,7 +904,8 @@
     const bouton = document.querySelector('.p-deplier')?.getBoundingClientRect();
     const gauche = !large ? 0 : replie ? (bouton?.right || 0) + 12 - r.left : $('side').getBoundingClientRect().right + 12 - r.left;
     const droite = large && !$('detail').hidden ? r.right - $('detail').getBoundingClientRect().left + 12 : 0;
-    const haut = large ? 0 : replie ? 56 : $('side').getBoundingClientRect().bottom + 30 - r.top;
+    // En flux, les titres sont tout en haut du dessin : une marge garde leurs sélecteurs à l'écran.
+    const haut = large ? (vueFlux ? 22 : 0) : replie ? 56 : $('side').getBoundingClientRect().bottom + 30 - r.top;
     // Bande réservée en bas pour les boutons de zoom.
     const bas = $('z-in').closest('.zoom').getBoundingClientRect().height + 20;
     return { r, gauche, droite, haut, bas };
