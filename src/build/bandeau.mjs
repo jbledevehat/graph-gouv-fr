@@ -12,7 +12,7 @@ export const SECTIONS = {
     pages: [['carte', 'Carte', 'sites/'], ['pilotage', 'Pilotage', 'sites/pilotage.html']],
   },
   budget: {
-    nom: "Budget de l'État", chemin: 'budget/', annees: true,
+    nom: "Budget de l'État", chemin: 'budget/', annees: true, article14: true,
     pages: [['exploration', 'Exploration', 'budget/'], ['pilotage', 'Pilotage', 'budget/pilotage.html'], ['aides', 'Aides aux entreprises', 'budget/aides-entreprises.html'], ['jeunesse', 'Jeunesse', 'budget/jeunesse.html']],
   },
   acteurs: {
@@ -99,6 +99,30 @@ const STYLE = `<style>
     .bandeau .b-annee .b-pages > * { flex: none; }
   }
   .bandeau a:focus-visible, .bandeau button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* Article 14 de la Déclaration de 1789, en bas du bandeau des pages budget : un bandeau compact,
+     filet tricolore en haut et pastille « Art. 14 ». Sur petit écran, le texte se replie sur deux
+     lignes, avec un bouton pour le déplier. */
+  .bandeau .art14 { padding: 2px 12px 10px; background: var(--panel-2); }
+  .art14 blockquote { position: relative; overflow: hidden; display: flex; gap: 14px; align-items: center; max-width: 1440px; margin: 0 auto; padding: 11px 14px 8px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); }
+  .art14 blockquote::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, #000091 33.3%, #C9CED8 33.3% 66.6%, #E1000F 66.6%); }
+  .art14 .puce { flex: none; display: grid; place-content: center; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 6px;
+    font: 500 11px/1.1 "EB Garamond", Garamond, Georgia, serif; text-align: center; color: var(--muted); text-decoration: none; }
+  .art14 .puce b { display: block; font: 600 17px "EB Garamond", Garamond, Georgia, serif; color: var(--ink); }
+  .art14 .puce:hover { border-color: var(--accent); text-decoration: none; }
+  .art14 p { margin: 0; font: 400 15.5px/1.4 "EB Garamond", Garamond, Georgia, serif; }
+  .art14 em { font-style: normal; font-weight: 600; }
+  .art14 .emploi { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  .art14 cite { font: 11.5px "IBM Plex Mono", ui-monospace, Menlo, monospace; font-style: normal; color: var(--muted); white-space: nowrap; }
+  .art14 .lire { display: none; }
+  @media (max-width: 760px) {
+    .bandeau .art14 { padding-bottom: 8px; }
+    .art14 blockquote { gap: 10px; padding: 10px 10px 7px; }
+    .art14 .puce { width: 36px; height: 36px; font-size: 10px; } .art14 .puce b { font-size: 15px; }
+    .art14 p { font-size: 14.5px; }
+    .art14:not(.ouvert) p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .art14 .lire { display: inline-flex; flex: none; align-self: end; min-height: 28px; align-items: center; padding: 0 10px; border: 1px solid var(--control); border-radius: 7px; background: transparent; color: var(--ink); font: 500 12px "IBM Plex Sans", system-ui, sans-serif; cursor: pointer; }
+  }
   /* Panneau de gauche repliable (pages plein écran). */
   .p-replier { position: absolute; top: 8px; right: 8px; z-index: 2; width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--muted); font: 600 15px/1 "IBM Plex Sans", system-ui, sans-serif; cursor: pointer; }
   .p-replier:hover { background: var(--panel-2); color: var(--ink); }
@@ -113,6 +137,13 @@ const STYLE = `<style>
     .bandeau .b-theme span { display: none; }
   }
 </style>`;
+
+// Article 14 de la Déclaration des droits de l'homme et du citoyen, en bas du bandeau des sections
+// qui le demandent (budget). Texte de Légifrance ; la pastille mène à la Déclaration sur le site du
+// Conseil constitutionnel.
+const DDHC = 'https://www.conseil-constitutionnel.fr/le-bloc-de-constitutionnalite/declaration-des-droits-de-l-homme-et-du-citoyen-de-1789';
+const ARTICLE14 = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&display=swap">
+  <div class="art14"><blockquote cite="${DDHC}"><a class="puce" href="${DDHC}" target="_blank" rel="noopener" title="Déclaration des droits de l'homme et du citoyen de 1789, sur le site du Conseil constitutionnel">Art.<b>14</b></a><p id="art14-texte">Tous les Citoyens ont le droit de <em>constater</em>, par eux-mêmes ou par leurs représentants, la nécessité de la contribution publique, de la <em>consentir</em> librement, <em class="emploi">d'en suivre l'emploi</em>, et d'en <em>déterminer</em> la quotité, l'assiette, le recouvrement et la durée. <cite>Déclaration des droits de l'homme et du citoyen, 26 août 1789</cite></p><button type="button" class="lire" aria-expanded="false" aria-controls="art14-texte">Lire</button></blockquote></div>`;
 
 // Hauteur du bandeau, pour les pages plein écran.
 const SCRIPT = `<script>
@@ -129,6 +160,12 @@ const SCRIPT = `<script>
       l.scrollLeft += rc.left - rl.left - (rl.width - rc.width) / 2;
     }));
     if ('ResizeObserver' in window) new ResizeObserver(publier).observe(b);
+    // Article 14 (pages budget) : sur petit écran, le bouton « Lire » déplie le texte.
+    const lire = b.querySelector('.art14 .lire');
+    if (lire) lire.addEventListener('click', () => {
+      const ouvert = b.querySelector('.art14').classList.toggle('ouvert');
+      lire.setAttribute('aria-expanded', String(ouvert)); lire.textContent = ouvert ? 'Replier' : 'Lire';
+    });
     // Année choisie (?annee=…) : affichée dans la liste, et reportée dans les liens vers les autres
     // pages de la section, même si cette page ne l'a pas (la page des aides : 2024 seulement), pour
     // la retrouver en revenant sur une autre page.
@@ -213,7 +250,7 @@ export function bandeau({ racine = '', section = null, page = null, annees = nul
       <button type="button" data-theme-choice="dark" aria-pressed="false">Sombre</button>
     </div>
   </div>
-  ${sousLigne}
+  ${sousLigne}${S?.article14 ? '\n  ' + ARTICLE14 : ''}
 </header>
 ${SCRIPT}`;
 }

@@ -2,7 +2,7 @@
  "_note": "Estimations publiées par des organismes publics ou des centres d'études, rassemblées à la main pour ce tableau de bord. Ce ne sont pas des comptes : chaque montant est une estimation, avec son année de référence, qui n'est pas toujours 2024. Quand l'organisme donne une fourchette, « bas » et « haut » en sont les bornes ; sinon les deux sont égaux. Les sommes ne s'additionnent pas toutes exactement (périmètres et années différents) : le total n'est qu'un ordre de grandeur. Documents d'origine dans sources/estimations/ quand ils sont téléchargeables. Une estimation peut avoir d'autres années (« serie ») : la page montre celle de l'année affichée, sinon la plus proche, atténuée et datée.",
  "non_percu_recettes": {
   "titre": "Recettes perdues",
-  "sous_titre": "Fraude et évitement fiscal · estimations",
+  "sous_titre": "Fraude sociale et fiscale, évitement fiscal · estimations",
   "quoi": "Des sommes qui auraient dû revenir aux administrations, ou qu'elles ont versées à tort, et qui leur échappent : fraude aux cotisations, fraude aux prestations, TVA non déclarée, bénéfices des multinationales déplacés vers des pays à faible impôt. Ce sont des estimations, établies à partir de contrôles au hasard ou de modèles statistiques.",
   "postes": [
    {
@@ -21,6 +21,7 @@
    },
    {
     "id": "prestations",
+    "versee_a_tort": true,
     "court": "Fraude aux prestations",
     "label": "Fraude aux prestations sociales",
     "bas": 5.0,
@@ -35,6 +36,7 @@
    },
    {
     "id": "sante",
+    "versee_a_tort": true,
     "court": "Professionnels de santé",
     "label": "Fraude de professionnels de santé",
     "bas": 1.7,

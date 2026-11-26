@@ -41,6 +41,35 @@ const fourchette = (b, h) => {
   return b === h ? 'env. ' + f(b) : (b < 1) === (h < 1) ? `${f(b).replace(/ M?d?€$/, '')} à ${f(h)}` : `${f(b)} à ${f(h)}`;
 };
 
+// Article 14 de la Déclaration de 1789, en tête de chaque PDF comme en haut des pages budget :
+// filet tricolore, pastille « Art. 14 », texte en romain (Times, police de base des PDF, qui a les
+// accents français), les quatre droits en gras et celui que sert le document souligné.
+const BANDE = 150;
+const ARTICLE14 = [
+  ['Tous les Citoyens ont le droit de '], ['constater', 'gras'], [', par eux-mêmes ou par leurs représentants, la nécessité de la contribution publique, de la '],
+  ['consentir', 'gras'], [' librement, '], ["d'en suivre l'emploi", 'souligne'], [', et d\'en '], ['déterminer', 'gras'],
+  [" la quotité, l'assiette, le recouvrement et la durée. "],
+];
+function dessinerArticle14(doc, largeur) {
+  const x = 60, y = 30, w = largeur - 120, h = BANDE - 42;
+  doc.save();
+  doc.roundedRect(x, y, w, h, 10).lineWidth(1.5).strokeColor(LINE).fillAndStroke(PAPER, LINE);
+  [['#000091', 0], ['#C9CED8', 1], ['#E1000F', 2]].forEach(([c, k]) => doc.rect(x + k * w / 3, y, w / 3, 6).fill(c));
+  const py = y + (h - 72) / 2 + 3;
+  doc.roundedRect(x + 22, py, 72, 72, 8).lineWidth(1.5).stroke(LINE);
+  doc.font('Times-Roman').fontSize(17).fillColor(MUTED).text('Art.', x + 22, py + 9, { width: 72, align: 'center' });
+  doc.font('Times-Bold').fontSize(32).fillColor(INK).text('14', x + 22, py + 30, { width: 72, align: 'center' });
+  doc.fillColor(INK).fontSize(31);
+  const tx = x + 118, tw = w - 118 - 24;
+  ARTICLE14.forEach(([t, style], k) => {
+    const options = { width: tw, continued: true, underline: style === 'souligne', lineGap: 2 };
+    doc.font(style ? 'Times-Bold' : 'Times-Roman');
+    if (k === 0) doc.text(t, tx, y + 22, options); else doc.text(t, options);
+  });
+  doc.font('Times-Italic').fillColor(MUTED).fontSize(22).text("Déclaration des droits de l'homme et du citoyen, 26 août 1789.", { continued: false, underline: false });
+  doc.restore();
+}
+
 // Blocs rangés selon leur montant de l'année de référence, comme sur la page : d'une année à
 // l'autre, chacun reste à sa place (rempli pour chaque PDF par writeBudgetPdf).
 let REF = new Map();
@@ -201,7 +230,10 @@ function dessinerEstimations(doc, E, annee, aire) {
       }
       doc.restore();
       const t = ligne(doc, p.court || p.label, col.x + 6, cy + R + 5, col.w - 12, 11, { gras: true });
-      ligne(doc, `${fourchette(p.bas, p.haut)} · ${p.decale ? 'estimation de ' : ''}${p.annee}`, col.x + 6, cy + R + 5 + (t || 9) * 1.25, col.w - 12, 8.5, { couleur: MUTED });
+      // Précisions écrites sous le montant : l'estimation d'ensemble ne s'ajoute pas au total, et
+      // deux fraudes sont des dépenses versées à tort plutôt que des recettes manquantes.
+      const precision = enveloppe ? ' · hors total' : p.versee_a_tort ? ' · dépense versée à tort' : '';
+      ligne(doc, `${fourchette(p.bas, p.haut)} · ${p.decale ? 'estimation de ' : ''}${p.annee}${precision}`, col.x + 6, cy + R + 5 + (t || 9) * 1.25, col.w - 12, 8.5, { couleur: MUTED });
       y = cy + R + 40;
     };
     if (env) cercle(env, col.x + col.w / 2, Math.sqrt(env.haut * aire / Math.PI), Math.sqrt(env.bas * aire / Math.PI), true);
@@ -322,11 +354,12 @@ export async function writeBudgetPdf(G, E, AN, annee, file, modeDep = 'administr
   arbres(GREF, modeDep, modeRec).forEach(tour);
   const flux = vue === 'flux', fin = flux && modeDep === 'administration' && G.depenses_detaillees !== false;
   const largeur = flux ? FLUX.W + (fin ? FIN : 0) + 120 : LARGEUR, hauteur = flux ? HAUT_PAGE + FLUX.H + 100 + BAS_PAGE : HAUTEUR;
+  // L'article 14 occupe une bande en haut ; tout le reste est dessiné en dessous (hauteur : sans la bande).
   // Budget de l'État de l'année (ses versements aux autres administrations), pour le financement du flux.
   const lire = n => { try { return JSON.parse(readFileSync(path(`budget/donnees/${n}-etat-${annee}.json`), 'utf8')); } catch (e) { return null; } };
   const etat = fin && (AN.etat || []).includes(annee) ? { BE: lire('budget'), DE: lire('detail') } : null;
   const doc = new PDFDocument({
-    size: [largeur, hauteur], margin: 0, compress: true, lang: 'fr-FR', displayTitle: true,
+    size: [largeur, hauteur + BANDE], margin: 0, compress: true, lang: 'fr-FR', displayTitle: true,
     info: {
       Title: `L'argent public en ${annee}${flux ? ', en flux' : ''} : recettes par ${modeRec === 'type' ? 'type' : 'administration'}, dépenses par ${modeDep}`,
       Author: 'Jean-Baptiste Le Dévéhat',
@@ -340,7 +373,9 @@ export async function writeBudgetPdf(G, E, AN, annee, file, modeDep = 'administr
     out.on('finish', resolve).on('error', reject);
     doc.pipe(out);
   });
-  doc.rect(0, 0, largeur, hauteur).fill(PAPER);
+  doc.rect(0, 0, largeur, hauteur + BANDE).fill(PAPER);
+  dessinerArticle14(doc, largeur);
+  doc.translate(0, BANDE);
   // En-tête.
   const D = G.total_depenses, R = G.total_recettes, S = G.solde;
   const provisoire = G.depenses_detaillees === false;
@@ -352,7 +387,7 @@ export async function writeBudgetPdf(G, E, AN, annee, file, modeDep = 'administr
   const plus = AN.echelle.insee_md.toLocaleString('fr-FR', { maximumFractionDigits: 0 }).replace(/ /g, ' ');
   doc.font('Plex').fontSize(19).fillColor(MUTED).text(flux
     ? `Chaque ruban est à l'échelle de son montant, la même pour toutes les années (la plus grande, ${plus} Md€, remplit la hauteur). Au centre, les recettes et le déficit font ensemble la dépense publique.${fin ? ` Avant les dépenses, pour chaque administration : ses ressources propres, ce que l'État lui verse${etat ? ` (budget de l'État ${annee})` : ''} et les autres recettes et transferts.` : ''}`
-    : `Surfaces proportionnelles aux montants, à la même échelle pour toutes les années (la plus grande, ${plus} Md€, remplit la zone). Au centre, les recettes et le déficit font ensemble la dépense publique. Sur les côtés, en cercles : des estimations, pas des comptes (cercle atténué : estimation d'une autre année).`, 60, 222, { width: largeur - 120 });
+    : `Surfaces proportionnelles aux montants, à la même échelle pour toutes les années (la plus grande, ${plus} Md€, remplit la zone). Au centre, les recettes et le déficit font ensemble la dépense publique. En cercles, sur les côtés : des estimations, pas des comptes (disque plein : borne basse ; pointillé : borne haute ; atténué : autre année). À gauche, la fraude aux prestations et celle de professionnels de santé sont des dépenses versées à tort ; le grand cercle de la fraude fiscale (estimations anciennes, jugées fragiles par la Cour des comptes) recouvre la TVA et l'évitement fiscal et ne s'ajoute pas au total.`, 60, 222, { width: largeur - 120 });
 
   if (flux) {
     doc.save().translate(60, HAUT_PAGE - FLUX.TOP + 150);
