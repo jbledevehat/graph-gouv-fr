@@ -70,7 +70,7 @@
   .intro p { margin: 0 0 6px; max-width: 76ch; color: var(--muted); }
   .intro p.source { margin: 10px 0 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--panel); border-radius: 0 8px 8px 0; color: var(--ink); max-width: 84ch; }
   .notice { display: inline-block; margin-top: 6px; padding: 4px 10px; border: 1px dashed var(--control); border-radius: 6px; font-size: 12.5px; color: var(--muted); }
-  section { display: grid; gap: 12px; min-width: 0; scroll-margin-top: 80px; }
+  section { display: grid; gap: 12px; min-width: 0; scroll-margin-top: calc(var(--bandeau-colle, 0px) + 16px); }
   section > h2 { margin: 0; font-size: 18px; text-wrap: balance; }
   section > .lead { margin: -4px 0 0; color: var(--muted); max-width: 82ch; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); min-width: 0; }

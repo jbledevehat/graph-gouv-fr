@@ -165,8 +165,8 @@
     border: 1px dashed var(--control); border-radius: 6px;
     font-size: 12.5px; color: var(--muted);
   }
-  section { display: grid; gap: 12px; min-width: 0; scroll-margin-top: calc(var(--bandeau-h, 0px) + 16px); }
-  #liste { scroll-margin-top: calc(var(--bandeau-h, 0px) + 16px); }
+  section { display: grid; gap: 12px; min-width: 0; scroll-margin-top: calc(var(--bandeau-colle, 0px) + 16px); }
+  #liste { scroll-margin-top: calc(var(--bandeau-colle, 0px) + 16px); }
   section > h2 { margin: 0; font-size: 18px; text-wrap: balance; }
   section > .lead { margin: -4px 0 0; color: var(--muted); max-width: 80ch; }
   .card {
@@ -674,7 +674,11 @@ AnneeVive.page(async () => {
     let svg = '';
     for (const { entete, cadresS, tiles, ...g } of disposer(vis, W, H)) {
       svg += `<g data-t="${g.t.i}"><rect class="grp" data-k="t${g.t.i}" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}"/>`;
-      if (entete) svg += `<rect class="entete" data-th="${g.t.i}" data-k="t${g.t.i}" x="${g.x}" y="${g.y}" width="${g.w}" height="${entete + 2}" tabindex="0" role="button" aria-label="Détail du thème ${esc(g.t.nom)}"/><text class="grp" x="${g.x + 6}" y="${g.y + 14}">${esc(coupe(g.t.nom, g.w - 80))} <tspan class="v">${esc(eur(g.v))}${evoT(g) ? ' · ' + evoT(g) : ''} ›</tspan></text>`;
+      // Titre du thème : le montant (et son évolution, s'il reste de la place) tient dans la largeur
+      // du groupe ; le nom prend ce qui reste, raccourci, pour ne pas déborder sur le groupe voisin.
+      const suite = [`${eur(g.v)}${evoT(g) ? ' · ' + evoT(g) : ''} ›`, `${eur(g.v)} ›`].find(t => g.w - 12 - t.length * 7.2 >= 40) || `${eur(g.v)} ›`;
+      const place = g.w - 12 - suite.length * 7.2;
+      if (entete) svg += `<rect class="entete" data-th="${g.t.i}" data-k="t${g.t.i}" x="${g.x}" y="${g.y}" width="${g.w}" height="${entete + 2}" tabindex="0" role="button" aria-label="Détail du thème ${esc(g.t.nom)}"/><text class="grp" x="${g.x + 6}" y="${g.y + 14}">${place >= 30 ? esc(coupe(g.t.nom, place)) + ' ' : ''}<tspan class="v">${esc(suite)}</tspan></text>`;
       for (const p of tiles) {
         const nomT = p.coll ? p.nom : nomCourt(p.libelle);
         svg += `<rect class="tile${choisi === p.id ? ' sel' : ''}" data-p="${p.id}" data-k="${esc(p.id)}" x="${p.x}" y="${p.y}" width="${Math.max(0, p.w)}" height="${Math.max(0, p.h)}" tabindex="0" role="button" aria-label="${p.coll ? 'Collectivités locales, ' : ''}${esc(nomT)} : ${esc(eur(p.v))}"/>`;

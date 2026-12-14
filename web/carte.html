@@ -600,7 +600,7 @@
 <div id="poles" aria-hidden="true"></div>
 <p id="status">Chargement de la carte…</p>
 
-<aside id="side" class="panel" aria-label="Recherche et légende" data-repliable>
+<aside id="side" class="panel" aria-label="Recherche et légende" data-repliable data-replie-mobile>
   <div class="head">
     <div class="eyebrow">Cartographie · V2</div>
     <h1>Sites web publics de l'État</h1>
@@ -1125,6 +1125,13 @@
       if (show && reserved.some(v => Math.abs(v.y - top) < 28 && b.x + 110 > v.x - 30 && b.x - 110 < v.x + 240)) show = false;
       el.hidden = !show;
       if (show) { el.style.left = b.x + 'px'; el.style.top = top + 'px'; }
+    });
+    // Deux noms qui se chevauchent (petit écran, vue d'ensemble) : celui du plus grand pôle reste.
+    const places = [];
+    data.poles.map((p, i) => [p.r, poleLabels[i]]).filter(([, el]) => !el.hidden).sort((a, b) => b[0] - a[0]).forEach(([, el]) => {
+      const r = el.getBoundingClientRect();
+      if (places.some(q => r.left < q.right + 4 && r.right > q.left - 4 && r.top < q.bottom + 2 && r.bottom > q.top - 2)) el.hidden = true;
+      else places.push(r);
     });
   });
   const poleSelect = document.getElementById('pole');

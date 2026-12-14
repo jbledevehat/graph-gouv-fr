@@ -3,7 +3,9 @@
 // pages de la section (Carte | Pilotage…) : la page courante n'est nommée qu'une fois.
 // Il est inséré à la place du marqueur <!--bandeau--> de chaque page, à la construction.
 // Sa hauteur est publiée dans la variable CSS --bandeau-h, pour les pages plein écran (carte,
-// exploration du budget) dont les panneaux se placent en dessous. Sur ces pages, le panneau de
+// exploration du budget) dont les panneaux se placent en dessous ; --bandeau-colle vaut la même
+// hauteur quand le bandeau reste collé en haut en défilant (grand écran), 0 sinon : c'est la marge
+// à laisser au-dessus d'une section atteinte par un lien. Sur ces pages, le panneau de
 // gauche (marqué data-repliable) peut être masqué ; le choix est gardé d'une visite à l'autre.
 
 export const SECTIONS = {
@@ -135,6 +137,15 @@ const STYLE = `<style>
     .bandeau .b-wrap { padding-inline: 12px; }
     .bandeau .b-eyebrow { display: none; }
     .bandeau .b-theme span { display: none; }
+    /* Le fil d'Ariane redit la section, déjà marquée dans la ligne des sections : seul le choix
+       des pages reste. Les années partagent leur ligne avec ce qui les précède (vue du budget). */
+    .bandeau .b-ariane li:not(.b-sel) { display: none; }
+    .bandeau .b-annee { flex: 1 1 180px; }
+  }
+  /* Sur un téléphone ou une tablette en portrait, le bandeau défile avec la page : collé en haut,
+     il prendrait le quart de l'écran pendant toute la lecture. */
+  @media (max-width: 760px) {
+    .bandeau { position: relative; }
   }
 </style>`;
 
@@ -149,16 +160,24 @@ const ARTICLE14 = `<link rel="stylesheet" href="https://fonts.googleapis.com/css
 const SCRIPT = `<script>
   (() => {
     const b = document.querySelector('.bandeau');
-    const publier = () => document.documentElement.style.setProperty('--bandeau-h', b.getBoundingClientRect().height + 'px');
+    const publier = () => {
+      const h = b.getBoundingClientRect().height + 'px', s = document.documentElement.style;
+      s.setProperty('--bandeau-h', h);
+      s.setProperty('--bandeau-colle', getComputedStyle(b).position === 'sticky' ? h : '0px');
+    };
+    window.addEventListener('resize', publier);
     publier();
     // Lignes qui défilent sur petit écran (sections, pages, années) : l'élément courant est amené
     // à l'écran, une fois l'année choisie marquée (plus bas).
-    setTimeout(() => b.querySelectorAll('.b-sections, .b-pages').forEach(l => {
+    const centrer = () => b.querySelectorAll('.b-sections, .b-pages').forEach(l => {
       const c = l.querySelector('[aria-current]');
       if (!c || l.scrollWidth <= l.clientWidth) return;
       const rl = l.getBoundingClientRect(), rc = c.getBoundingClientRect();
       l.scrollLeft += rc.left - rl.left - (rl.width - rc.width) / 2;
-    }));
+    });
+    // Une fois, puis après le chargement (polices, éléments ajoutés au bandeau par la page).
+    setTimeout(centrer);
+    window.addEventListener('load', centrer, { once: true });
     if ('ResizeObserver' in window) new ResizeObserver(publier).observe(b);
     // Article 14 (pages budget) : sur petit écran, le bouton « Lire » déplie le texte.
     const lire = b.querySelector('.art14 .lire');
@@ -190,7 +209,9 @@ const SCRIPT = `<script>
       });
     }
     // Panneau de gauche repliable : un bouton dans le panneau le masque, un autre le rouvre. La
-    // page est prévenue par un événement « resize », pour se redessiner sur toute la largeur.
+    // page est prévenue par un événement « resize », pour se redessiner sur toute la largeur. Le
+    // choix de la personne est gardé ; sans choix, un panneau marqué data-replie-mobile part replié
+    // sur petit écran, pour laisser la place à la carte.
     document.addEventListener('DOMContentLoaded', () => {
       const p = document.querySelector('[data-repliable]');
       if (!p) return;
@@ -206,12 +227,12 @@ const SCRIPT = `<script>
       const regler = (replie, focus) => {
         document.body.classList.toggle('panneau-replie', replie);
         replier.setAttribute('aria-expanded', 'true'); deplier.setAttribute('aria-expanded', 'false');
-        try { replie ? localStorage.setItem(CLE, '1') : localStorage.removeItem(CLE); } catch (e) {}
+        if (focus) try { localStorage.setItem(CLE, replie ? '1' : '0'); } catch (e) {}
         window.dispatchEvent(new Event('resize'));
         if (focus) (replie ? deplier : replier).focus();
       };
-      let memo = false; try { memo = localStorage.getItem(CLE) === '1'; } catch (e) {}
-      regler(memo, false);
+      let memo = null; try { memo = localStorage.getItem(CLE); } catch (e) {}
+      regler(memo === '1' || memo === null && p.hasAttribute('data-replie-mobile') && matchMedia('(max-width: 760px)').matches, false);
       replier.onclick = () => regler(true, true);
       deplier.onclick = () => regler(false, true);
     });

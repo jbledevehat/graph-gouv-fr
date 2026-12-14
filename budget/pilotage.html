@@ -97,7 +97,7 @@
   .intro p { margin: 0 0 6px; max-width: 74ch; color: var(--muted); }
   .intro p.source { margin: 10px 0 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--panel); border-radius: 0 8px 8px 0; color: var(--ink); max-width: 84ch; }
   .notice { display: inline-block; margin-top: 8px; padding: 4px 10px; border: 1px dashed var(--control); border-radius: 6px; font-size: 12.5px; color: var(--muted); }
-  section { display: grid; gap: 12px; min-width: 0; scroll-margin-top: calc(var(--bandeau-h, 0px) + 16px); }
+  section { display: grid; gap: 12px; min-width: 0; scroll-margin-top: calc(var(--bandeau-colle, 0px) + 16px); }
   .sec-head { display: grid; gap: 4px; }
   .sec-head .num { font: 500 12px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
   .sec-head h2 { margin: 0; font-size: 18px; text-wrap: balance; }
@@ -265,12 +265,12 @@
   nav.ariane [aria-current="page"] { color: var(--ink); font-weight: 500; }
   main > nav.ariane { margin-bottom: -16px; }
   /* Explorateur : fil d'étapes et barre des totaux au-dessus de chaque composition */
-  .explore { display: grid; gap: 10px; scroll-margin-top: calc(var(--bandeau-h, 0px) + 16px); }
+  .explore { display: grid; gap: 10px; scroll-margin-top: calc(var(--bandeau-colle, 0px) + 16px); }
   /* Dépenses et recettes : le dessin, aux proportions de la page d'exploration, et sa description à côté. */
   .duo { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
   .duo > .panel { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
   @media (max-width: 860px) { .duo { grid-template-columns: minmax(0, 1fr); } .duo > .panel { position: static; max-height: none; } }
-  @media (max-width: 640px) { .explore { scroll-margin-top: calc(var(--bandeau-h, 0px) + 8px); } }
+  @media (max-width: 640px) { .explore { scroll-margin-top: calc(var(--bandeau-colle, 0px) + 8px); } }
   .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; }
   .crumbs button { all: unset; cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
   .crumbs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
@@ -284,9 +284,12 @@
   .titem { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px 4px 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); font: 12.5px var(--sans); cursor: pointer; max-width: 100%; }
   button.titem:hover { border-color: var(--control); background: var(--panel-2); }
   .titem .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
-  .titem .tl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 24ch; }
+  /* Le nom se raccourcit (points de suspension) pour laisser le montant et la part sur la même ligne. */
+  .titem .tl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 24ch; min-width: 0; flex: 0 1 auto; }
   .titem b { font: 600 12px var(--mono); white-space: nowrap; }
-  .titem .tp { color: var(--muted); font: 11.5px var(--mono); }
+  .titem .tp { color: var(--muted); font: 11.5px var(--mono); white-space: nowrap; }
+  /* Sur un téléphone, la part et l'évolution passent sous le nom, au lieu de se replier sur deux lignes à côté du montant. */
+  @media (max-width: 640px) { .titem { flex-wrap: wrap; row-gap: 2px; border-radius: 10px; text-align: left; } .titem .tp { flex-basis: 100%; padding-left: 19px; } }
   .titem.more { cursor: default; color: var(--muted); }
   .num-small { font: 12px var(--mono); color: var(--muted); font-weight: 400; }
   .panel .quoi, .panel .ex, .panel .combien { margin: 0; font-size: 14px; line-height: 1.55; max-width: 90ch; }
@@ -347,7 +350,9 @@
   .ic.st-progres { color: #162033; } .ic.st-nd { color: var(--ink); outline: 1px solid var(--control); outline-offset: -1px; }
   .strows { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
   .strows li { display: grid; grid-template-columns: minmax(0, 17rem) 1fr 8.5rem; gap: 10px; align-items: center; font-size: 13px; }
-  .strows button { all: unset; cursor: pointer; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* « all: unset » rend le bouton en ligne : il redevient un bloc, pour que le nom trop long soit coupé
+     par des points de suspension au lieu de passer sous le décompte. */
+  .strows button { all: unset; display: block; min-width: 0; cursor: pointer; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .strows button:hover { text-decoration: underline; }
   .strows button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
   .strows .n { font: 12px var(--mono); color: var(--muted); text-align: right; white-space: nowrap; }
