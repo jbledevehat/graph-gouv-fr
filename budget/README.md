@@ -1,6 +1,6 @@
 # L'argent public en 2024
 
-Section « Budget de l'État » de [gouvfr.jbledevehat.fr](https://gouvfr.jbledevehat.fr/budget/) :
+Section « Argent public » de [gouvfr.jbledevehat.fr](https://gouvfr.jbledevehat.fr/budget/) :
 `index.html` (exploration) est publié à l'adresse `/budget/`, `pilotage.html` à
 `/budget/pilotage.html` et `aides-entreprises.html` à `/budget/aides-entreprises.html`. La construction du site
 (`src/build/export.mjs`) copie ces pages en y insérant le bandeau commun, `donnees/` et le JSON des

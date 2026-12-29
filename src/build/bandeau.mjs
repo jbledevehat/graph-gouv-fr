@@ -14,7 +14,8 @@ export const SECTIONS = {
     pages: [['carte', 'Carte', 'sites/'], ['pilotage', 'Pilotage', 'sites/pilotage.html']],
   },
   budget: {
-    nom: "Budget de l'État", chemin: 'budget/', annees: true, article14: true,
+    // L'État, la sécurité sociale, les collectivités et les opérateurs : pas le seul budget de l'État.
+    nom: 'Argent public', chemin: 'budget/', annees: true, article14: true,
     pages: [['exploration', 'Exploration', 'budget/'], ['pilotage', 'Pilotage', 'budget/pilotage.html'], ['aides', 'Aides aux entreprises', 'budget/aides-entreprises.html'], ['jeunesse', 'Jeunesse', 'budget/jeunesse.html']],
   },
   acteurs: {

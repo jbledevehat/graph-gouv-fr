@@ -96,7 +96,7 @@ export async function writeWeb(webData, rows) {
   });
   await writeOut('out/web/pilotage.html', redirection('sites/pilotage.html', `${base}sites/pilotage.html`));
 
-  // --- Section « Budget de l'État » (pages et données de budget/, construites à part) ---
+  // --- Section « Argent public » (pages et données de budget/, construites à part) ---
   const argent = JSON.parse(await readFile(path('budget/donnees/argent-public-2024.json'), 'utf8'));
   // Années disponibles (budget/donnees/annees.json) : choix de l'année dans le bandeau.
   const A = JSON.parse(await readFile(path('budget/donnees/annees.json'), 'utf8'));
@@ -321,7 +321,7 @@ const NOM_DU_SITE = "Piloter l'action publique par la donnée";
 const siteWeb = base => ({
   '@type': 'WebSite', name: NOM_DU_SITE, alternateName: 'Mieux piloter nos politiques publiques par la donnée',
   url: base, inLanguage: 'fr', author: AUTEUR, publisher: AUTEUR,
-  description: "Tableaux de bord ouverts et vérifiés sur l'action publique : sites web de l'État, budget de l'État et argent public.",
+  description: "Tableaux de bord ouverts et vérifiés sur l'action publique : sites web de l'État, argent public, acteurs publics, pouvoir d'achat, santé, sécurité, jeunesse et écologie.",
 });
 
 // Fil d'Ariane d'une page, le même que celui du bandeau.
